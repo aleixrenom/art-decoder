@@ -8,6 +8,7 @@ import (
 
 // Initiates the interactive decoding program. Decodes as the line is sent. Prints an error message if the code is malformed, but execution continues. All extra lines are erased so the art is undisturbed.
 func InteractiveDecode() {
+	// ToDo: erasing breaks when lines end up being too long.
 	inputReader := bufio.NewReader(os.Stdin)
 	wasError := false
 	for {
