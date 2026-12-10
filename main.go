@@ -11,7 +11,7 @@ import (
 
 func main() {
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Usage: go run . [FLAG]... [STRING]\nDecodes patterns of [<count> <string>] in STRING.\nIf no STRING is passed, read standard input.\n\nFlags:")
+		fmt.Fprintln(os.Stderr, "Usage: go run . [FLAG]... [STRING]\nDecodes patterns of [<count> <string>] in STRING.\nIf no STRING is passed, read standard input.\n")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
