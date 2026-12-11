@@ -10,7 +10,6 @@ import (
 var re = regexp.MustCompile(`\[(\d+) ([^\[\]]+)\]`)
 
 func Decode(s string) (string, error) {
-	// ToDo: check for memory overflow (when the user uses too big numbers)
 	result := re.ReplaceAllStringFunc(s, replaceCodes)
 	for _, e := range result {
 		if e == '[' || e == ']' {
@@ -26,5 +25,11 @@ func replaceCodes(match string) string {
 	if err != nil {
 		return match
 	}
+
+	// Overflow check
+	if (len(groups[2])*amt)/len(groups[2]) != amt {
+		return match
+	}
+
 	return strings.Repeat(groups[2], amt)
 }
