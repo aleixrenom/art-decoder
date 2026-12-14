@@ -10,8 +10,10 @@ import (
 )
 
 func main() {
+	flagEncode := flag.Bool("e", false, "Encode the given text instead of decoding it.")
+
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Usage: go run . [FLAG]... [STRING]\nDecodes patterns of [<count> <string>] in STRING.\nIf no STRING is passed, read standard input.\n")
+		fmt.Fprintln(os.Stderr, "Usage: go run . [FLAG]... [STRING]\nDecodes patterns of [<count> <string>] in STRING.\nIf no STRING is passed, read standard input.\n\nFlags:")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -20,12 +22,19 @@ func main() {
 		toDecode := strings.Builder{}
 		io.Copy(&toDecode, os.Stdin)
 
-		decoded, err := codec.Decode(toDecode.String())
+		var coded string
+		var err error
+		if *flagEncode {
+			coded, err = codec.Encode(toDecode.String())
+		} else {
+			coded, err = codec.Decode(toDecode.String())
+		}
+
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err.Error())
 			os.Exit(1)
 		}
-		fmt.Println(decoded)
+		fmt.Println(coded)
 		return
 	}
 
@@ -34,11 +43,17 @@ func main() {
 		os.Exit(1)
 	}
 
-	decoded, deErr := codec.Decode(flag.Arg(0))
-	if deErr != nil {
-		fmt.Fprintln(os.Stderr, deErr.Error())
+	var coded string
+	var err error
+	if *flagEncode {
+		coded, err = codec.Encode(flag.Arg(0))
+	} else {
+		coded, err = codec.Decode(flag.Arg(0))
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err.Error())
 		os.Exit(1)
 	}
 
-	fmt.Println(decoded)
+	fmt.Println(coded)
 }
