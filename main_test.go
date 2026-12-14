@@ -2,7 +2,9 @@ package main
 
 import (
 	"bytes"
+	"os"
 	"os/exec"
+	"slices"
 	"testing"
 )
 
@@ -12,22 +14,52 @@ func TestDecoding(t *testing.T) {
 	}{
 		{"Standard", "[3 a]", "aaa"},
 		{"No space between", "[3a]", "Error"},
+		{"Spaces in the wrong places", "[ 3 a]", "Error"},
+		{"Not enough square brackets", "3 a]", "Error"},
+		{"Too many square brackets", "[[3 a]]", "Error"},
+		{"Code not alone", "aaa[3 a]aaa", "aaaaaaaaa"},
+		{"Multiple codes", "[3 a][3 b][3 c]", "aaabbbccc"},
+		{"Nested correct codes", "[3 a[3 a]]", "Error"},
+		{"Spaces are ok", "[3  ]", "   "},
+		{"Group of characters", "[3 -*]", "-*-*-*"},
 	}
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			cmd := exec.Command("go", "run", ".", c.in)
 			var myOut bytes.Buffer
-			var myErr bytes.Buffer
 			cmd.Stdout = &myOut
-			cmd.Stderr = &myErr
 			err := cmd.Run()
+			if err != nil {
+				if c.want == "Error" && err.Error() != "exit status 1" {
+					t.Errorf("Want Error, got %q (out) and %q (err)", &myOut, err.Error())
+				} else if c.want != "Error" {
+					t.Fatal(err.Error())
+				}
+			} else if c.want != myOut.String() {
+				t.Errorf("want %q, got %q", c.want, myOut.String())
+			}
+		})
+	}
+}
+
+func TestDecodeStdin(t *testing.T) {
+	artFiles := []string{"cats", "kood", "lion", "plane"}
+
+	for _, artName := range artFiles {
+		t.Run(artName, func(t *testing.T) {
+			cmd := exec.Command("go", "run", ".", "<", "./testdata/"+artName+".encoded.txt")
+			want, err := os.ReadFile("./testdata/" + artName + ".art.txt")
 			if err != nil {
 				t.Error(err.Error())
 			}
-			if (c.want == "Error" && myErr.String() != "") ||
-				(c.want != myOut.String()) {
-				t.Errorf("want %q, got %q", c.want, myOut.String())
+			var myOut bytes.Buffer
+			cmd.Stdout = &myOut
+			exErr := cmd.Run()
+			if exErr != nil {
+				t.Error(exErr.Error())
+			} else if slices.Equal(myOut.Bytes(), want) {
+				t.Errorf("want: \n%v\ngot\n%v", string(want), myOut.String())
 			}
 		})
 	}
