@@ -34,7 +34,7 @@ func main() {
 			fmt.Fprintln(os.Stderr, err.Error())
 			os.Exit(1)
 		}
-		fmt.Println(coded)
+		fmt.Print(coded)
 		return
 	}
 
@@ -55,5 +55,5 @@ func main() {
 		os.Exit(1)
 	}
 
-	fmt.Println(coded)
+	fmt.Print(coded)
 }
