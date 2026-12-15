@@ -45,7 +45,7 @@ func TestDecoding(t *testing.T) {
 }
 
 func TestDecodeStdin(t *testing.T) {
-	artFiles := []string{"cats", "kood", "lion", "plane"}
+	artFiles := []string{"cats", "kood", "lion", "plane", "alpha", "smile"}
 
 	for _, artName := range artFiles {
 		t.Run(artName, func(t *testing.T) {
