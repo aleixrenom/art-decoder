@@ -22,6 +22,7 @@ func TestDecoding(t *testing.T) {
 		{"Nested correct codes", "[3 a[3 a]]", "Error"},
 		{"Spaces are ok", "[3  ]", "   "},
 		{"Group of characters", "[3 -*]", "-*-*-*"},
+		{"Overflow", "[99999999999999999999999999999999 manyletterswillfitinhereandifanyoneeverreadsthisiwillbesurprised]", "Error"},
 	}
 
 	for _, c := range cases {
@@ -69,6 +70,29 @@ func TestDecodeStdin(t *testing.T) {
 				t.Error(myErr.String())
 			} else if string(want) != myOut.String() {
 				t.Errorf("want: \n%vgot:\n%v", string(want), myOut.String())
+			}
+		})
+	}
+}
+
+func TestEncoding(t *testing.T) {
+	cases := []struct {
+		name, in, want string
+	}{
+		{"Standard", "aaaaaa", "[6 a]"},
+		{"Optimised", "aaaaa", "aaaaa"},
+	}
+
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			cmd := exec.Command("go", "run", ".", "-e", c.in)
+			var myOut bytes.Buffer
+			cmd.Stdout = &myOut
+			err := cmd.Run()
+			if err != nil {
+				t.Fatal(err.Error())
+			} else if c.want != myOut.String() {
+				t.Errorf("want %q, got %q", c.want, myOut.String())
 			}
 		})
 	}
