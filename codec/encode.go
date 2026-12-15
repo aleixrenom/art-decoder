@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// Run-length encoding
+// Encode takes a string, and returns a string with sets of individual characters turned into a code with the pattern [<count> <string>]. It is optimised to not change sets of characters that would make the encoded length bigger than its non-encoded version.
 func Encode(s string) (string, error) {
 	toEncode := []rune(s)
 	var result strings.Builder

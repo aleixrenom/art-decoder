@@ -1,3 +1,4 @@
+// Package codec offers functions to encode and decode sets of continuous characters with the pattern [<count> <string>]
 package codec
 
 import (
@@ -9,6 +10,7 @@ import (
 
 var re = regexp.MustCompile(`\[(\d+) ([^\[\]]+)\]`)
 
+// Decode takes a string, checks all instances of codes with the pattern [<count> <string>], and decodes them my replacing the whole code with the <string> repeated <count> times. Does not accept nested codes nor square brackets that are not forming a code.
 func Decode(s string) (string, error) {
 	result := re.ReplaceAllStringFunc(s, replaceCodes)
 	for _, e := range result {
