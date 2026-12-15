@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"os"
 	"os/exec"
-	"slices"
+	"strings"
 	"testing"
 )
 
@@ -48,18 +48,27 @@ func TestDecodeStdin(t *testing.T) {
 
 	for _, artName := range artFiles {
 		t.Run(artName, func(t *testing.T) {
-			cmd := exec.Command("go", "run", ".", "<", "./testdata/"+artName+".encoded.txt")
+			cmd := exec.Command("go", "run", ".")
+			have, err := os.ReadFile("./testdata/" + artName + ".encoded.txt")
+			if err != nil {
+				t.Fatal(err.Error())
+			}
 			want, err := os.ReadFile("./testdata/" + artName + ".art.txt")
 			if err != nil {
-				t.Error(err.Error())
+				t.Fatal(err.Error())
 			}
+			want = want[:len(want)-1] // removing the final newline of the decoded files
+			var myIn strings.Reader = *strings.NewReader(string(have))
+			cmd.Stdin = &myIn
+			var myErr bytes.Buffer
+			cmd.Stderr = &myErr
 			var myOut bytes.Buffer
 			cmd.Stdout = &myOut
 			exErr := cmd.Run()
 			if exErr != nil {
-				t.Error(exErr.Error())
-			} else if slices.Equal(myOut.Bytes(), want) {
-				t.Errorf("want: \n%v\ngot\n%v", string(want), myOut.String())
+				t.Error(myErr.String())
+			} else if string(want) != myOut.String() {
+				t.Errorf("want: \n%vgot:\n%v", string(want), myOut.String())
 			}
 		})
 	}
