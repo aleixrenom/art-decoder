@@ -1,12 +1,13 @@
 package main
 
 import (
-	"art/codec"
 	"flag"
 	"fmt"
 	"io"
 	"os"
 	"strings"
+
+	"github.com/aleixrenom/art-decoder/codec"
 )
 
 func main() {
